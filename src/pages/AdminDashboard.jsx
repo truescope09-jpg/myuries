@@ -17,9 +17,9 @@ export default function AdminDashboard() {
   const [courseForm, setCourseForm] = useState({ open: false, course: null });
   const [taskForm, setTaskForm] = useState({ open: false, task: null, courseId: null });
 
-  const loadCourses = async () => setCourses(await base44.entities.Course.list("-created_date"));
+  const loadCourses = async () => setCourses(await base44.entities.Course.list("-created_at"));
   const loadUsers = async () => setUsers(await base44.entities.User.list());
-  const loadPayments = async () => setPayments(await base44.entities.Payment.filter({ status: "paid" }, "-created_date"));
+  const loadPayments = async () => setPayments(await base44.entities.Payment.filter({ status: "paid" }, "-created_at"));
 
   useEffect(() => {
     if (user?.role === "admin") {
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
                   <p className="font-medium">₹{p.total_amount}</p>
                   <p className="text-xs text-muted-foreground">Unlock: {p.unlock_code}</p>
                 </div>
-                <span className="text-xs text-muted-foreground">{new Date(p.created_date).toLocaleDateString()}</span>
+                <span className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</span>
               </div>
             ))}
           </div>

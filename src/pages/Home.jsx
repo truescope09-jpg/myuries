@@ -10,7 +10,7 @@ export default function Home() {
 
   useEffect(() => {
     (async () => {
-      const list = await base44.entities.Course.list("-created_date");
+      const list = await base44.entities.Course.list("-created_at");
       setCourses(list.filter((c) => c.is_active !== false));
       setLoading(false);
     })();
