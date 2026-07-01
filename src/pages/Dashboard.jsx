@@ -12,7 +12,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     (async () => {
-      const enrollments = await base44.entities.Enrollment.filter({ user_id: user.id }, "-created_date");
+      const enrollments = await base44.entities.Enrollment.filter({ user_id: user.id }, "-created_at");
       const withCourses = await Promise.all(
         enrollments.map(async (e) => {
           const [course, tasks, submissions] = await Promise.all([

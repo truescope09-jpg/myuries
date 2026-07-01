@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { supabase } from "@/api/supabaseClient";
 import { useAuth } from "@/lib/AuthContext";
 import TaskSubmissionCard from "@/components/tasks/TaskSubmissionCard";
 import CertificateCard from "@/components/certificates/CertificateCard";
@@ -23,34 +24,37 @@ export default function CourseDashboard() {
   const [paying, setPaying] = useState(false);
 
   const load = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
-    const [c, t, enr, subs, pays, certs] = await Promise.all([
-      base44.entities.Course.get(id),
-      base44.entities.Task.filter({ course_id: id }, "order_index"),
-      base44.entities.Enrollment.filter({ course_id: id, user_id: user.id }),
-      base44.entities.Submission.filter({ course_id: id, user_id: user.id }),
-      base44.entities.Payment.filter({ course_id: id, user_id: user.id }, "-created_date"),
-      base44.entities.Certificate.filter({ course_id: id, user_id: user.id }),
-    ]);
-    if (!enr?.[0]) {
-      navigate(`/course/${id}`);
-      return;
+    try {
+      const [c, t, enr, subs, pays, certs] = await Promise.all([
+        base44.entities.Course.get(id),
+        base44.entities.Task.filter({ course_id: id }, "order_index"),
+        base44.entities.Enrollment.filter({ course_id: id, user_id: user.id }),
+        base44.entities.Submission.filter({ course_id: id, user_id: user.id }),
+        base44.entities.Payment.filter({ course_id: id, user_id: user.id }, "-created_at"),
+        base44.entities.Certificate.filter({ course_id: id, user_id: user.id }),
+      ]);
+      if (!enr?.[0]) {
+        navigate(`/course/${id}`);
+        return;
+      }
+      setCourse(c);
+      setTasks(t);
+      setEnrollment(enr[0]);
+      setSubmissions(subs);
+      setPayment(pays?.[0] || null);
+      setCertificates(certs);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
     }
-    setCourse(c);
-    setTasks(t);
-    setEnrollment(enr[0]);
-    setSubmissions(subs);
-    setPayment(pays?.[0] || null);
-    setCertificates(certs);
-    setLoading(false);
   }, [id, user, navigate]);
 
   useEffect(() => {
     load();
   }, [load]);
-
-  const genCode = (prefix) =>
-    `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
   const submittedCount = tasks.filter((t) => submissions.find((s) => s.task_id === t.id)?.status === "submitted").length;
   const progressPercent = tasks.length > 0 ? Math.round((submittedCount / tasks.length) * 100) : 0;
@@ -60,41 +64,50 @@ export default function CourseDashboard() {
     if (!allTasksSubmitted) return;
     setPaying(true);
     try {
-      const unlockCode = `EDU-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-      const newPayment = await base44.entities.Payment.create({
-        user_id: user.id,
-        course_id: id,
-        amount: price,
-        tax_amount: Number(tax),
-        total_amount: Number(total),
-        status: "paid",
-        unlock_code: unlockCode,
+      const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
+        body: { courseId: id }
       });
-      const issueDate = new Date().toISOString().slice(0, 10);
-      await Promise.all([
-        base44.entities.Certificate.create({
-          user_id: user.id,
-          course_id: id,
-          type: "completion",
-          unique_code: genCode("CMP"),
-          student_name: enrollment.full_name,
-          course_name: course.title,
-          issue_date: issueDate,
-        }),
-        base44.entities.Certificate.create({
-          user_id: user.id,
-          course_id: id,
-          type: "verification",
-          unique_code: genCode("VER"),
-          student_name: enrollment.full_name,
-          course_name: course.title,
-          issue_date: issueDate,
-        }),
-        base44.entities.Enrollment.update(enrollment.id, { status: "completed" }),
-      ]);
-      setPayment(newPayment);
-      toast({ title: "Payment successful!", description: "Your certificates are ready." });
-      load();
+
+      if (error) throw error;
+
+      const { order } = data;
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "LMS Course",
+        description: `Payment for ${course.title}`,
+        order_id: order.id,
+        handler: async (response) => {
+          try {
+            const { error: verifyError } = await supabase.functions.invoke('verify-razorpay-payment', {
+              body: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              }
+            });
+            if (verifyError) throw verifyError;
+            toast({ title: "Payment successful!", description: "Your certificates are ready." });
+            load();
+          } catch (err) {
+            toast({ title: "Verification failed", description: err.message, variant: "destructive" });
+          }
+        },
+        prefill: {
+          name: enrollment.full_name,
+          email: user.email,
+        },
+        theme: {
+          color: "#3B82F6",
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setPaying(false);
     }
