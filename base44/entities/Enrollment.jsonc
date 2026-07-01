@@ -1,0 +1,28 @@
+{
+  "name": "Enrollment",
+  "type": "object",
+  "properties": {
+    "course_id": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "enrolled",
+        "completed"
+      ],
+      "default": "enrolled"
+    }
+  },
+  "required": [
+    "course_id",
+    "user_id",
+    "full_name"
+  ]
+}

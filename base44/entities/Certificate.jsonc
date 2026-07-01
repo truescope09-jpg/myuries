@@ -1,0 +1,40 @@
+{
+  "name": "Certificate",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "course_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "completion",
+        "verification"
+      ]
+    },
+    "unique_code": {
+      "type": "string"
+    },
+    "student_name": {
+      "type": "string"
+    },
+    "course_name": {
+      "type": "string"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "user_id",
+    "course_id",
+    "type",
+    "unique_code",
+    "student_name",
+    "course_name"
+  ]
+}

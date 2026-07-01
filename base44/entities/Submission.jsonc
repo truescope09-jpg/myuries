@@ -1,0 +1,40 @@
+{
+  "name": "Submission",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "course_id": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "link": {
+      "type": "string"
+    },
+    "file_url": {
+      "type": "string"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "submitted"
+      ],
+      "default": "pending"
+    }
+  },
+  "required": [
+    "task_id",
+    "course_id",
+    "user_id"
+  ]
+}

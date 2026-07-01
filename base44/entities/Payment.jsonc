@@ -1,0 +1,45 @@
+{
+  "name": "Payment",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "course_id": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "tax_amount": {
+      "type": "number"
+    },
+    "total_amount": {
+      "type": "number"
+    },
+    "razorpay_order_id": {
+      "type": "string"
+    },
+    "razorpay_payment_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "paid",
+        "failed"
+      ],
+      "default": "created"
+    },
+    "unlock_code": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "course_id",
+    "amount",
+    "total_amount"
+  ]
+}
