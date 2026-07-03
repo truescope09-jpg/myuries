@@ -172,9 +172,12 @@ export default function CourseDashboard() {
       <div className="bg-card border border-border rounded-2xl p-6 mb-8">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-heading text-lg font-bold">Your Progress</h2>
-          <span className="text-sm text-muted-foreground">{submittedCount}/{tasks.length} tasks completed</span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-accent">{progressPercent}%</span>
+            <span className="text-sm text-muted-foreground">({submittedCount}/{tasks.length} tasks)</span>
+          </div>
         </div>
-        <Progress value={progressPercent} />
+        <Progress value={progressPercent} className="h-3" indicatorClassName="bg-accent" />
       </div>
 
       <div className="space-y-4 mb-10">

@@ -10,8 +10,8 @@ export default function Landing() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center relative overflow-hidden"
-      style={{ backgroundColor: "#0F1F3D" }}
+      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#0F1F3D]"
+      style={{ background: "radial-gradient(circle at center, #1e293b 0%, #0F1F3D 100%)" }}
     >
       <motion.div className="relative flex flex-col items-center gap-6 px-4 text-center">
         <motion.div
@@ -39,7 +39,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 16, letterSpacing: "0.1em" }}
           animate={{ opacity: 1, y: 0, letterSpacing: "0.02em" }}
           transition={{ delay: 0.55, duration: 0.7, ease: "easeOut" }}
-          className="font-heading text-4xl md:text-5xl font-bold"
+          className="font-heading text-5xl md:text-7xl font-extrabold tracking-tighter"
           style={{ color: "#F5A623" }}
         >
           Mayur Interns

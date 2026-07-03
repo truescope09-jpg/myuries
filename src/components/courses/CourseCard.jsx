@@ -7,7 +7,7 @@ export default function CourseCard({ course }) {
   return (
     <Link
       to={`/course/${course.id}`}
-      className="group block rounded-2xl overflow-hidden border border-border bg-card hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+      className="group block rounded-2xl overflow-hidden border border-border bg-card hover:shadow-2xl hover:border-accent/50 transition-all duration-300 hover:-translate-y-1"
     >
       <div className="aspect-[4/3] overflow-hidden bg-muted">
         <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -18,9 +18,9 @@ export default function CourseCard({ course }) {
         <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{course.description}</p>
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-primary">
-            ₹{course.price_inr} <span className="text-xs text-muted-foreground font-normal">+18% GST</span>
+            <span className="font-mono">₹{course.price_inr}</span> <span className="text-xs text-muted-foreground font-normal">+18% GST</span>
           </span>
-          <span className="text-xs font-medium" style={{ color: "#F5A623" }}>Total ₹{total}</span>
+          <span className="text-xs font-medium" style={{ color: "#F5A623" }}>Total <span className="font-mono text-sm">₹{total}</span></span>
         </div>
       </div>
     </Link>

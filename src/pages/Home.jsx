@@ -18,7 +18,8 @@ export default function Home() {
 
   return (
     <>
-      <section className="max-w-5xl mx-auto px-4 pt-20 pb-16 text-center">
+      <section className="relative max-w-5xl mx-auto px-4 pt-20 pb-16 text-center overflow-hidden">
+        <div className="absolute inset-0 -z-10 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary text-xs font-medium mb-6">
             <GraduationCap className="w-3.5 h-3.5" style={{ color: "#F5A623" }} /> Academic Excellence, Verified
@@ -41,11 +42,17 @@ export default function Home() {
             {courses.map((course, i) => (
               <motion.div
                 key={course.id}
+                className="relative"
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.06 }}
               >
+                {i === 0 && (
+                  <div className="absolute -top-2 -right-2 z-10 bg-accent text-accent-foreground text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                    TRENDING
+                  </div>
+                )}
                 <CourseCard course={course} />
               </motion.div>
             ))}
