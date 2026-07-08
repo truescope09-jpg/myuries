@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, ArrowLeft, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import { toast } from "@/components/ui/use-toast";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -17,8 +18,16 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await base44.auth.resetPasswordRequest(email);
-    } catch {
-      // Always show success regardless
+      toast({
+        title: "Reset link sent",
+        description: "Check your email for the password reset link.",
+      });
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err.message || "Failed to send reset link. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
       setSent(true);
@@ -37,9 +46,14 @@ export default function ForgotPassword() {
       }
     >
       {sent ? (
-        <p className="text-sm text-foreground text-center">
-          If an account exists with that email, you'll receive a password reset link shortly.
-        </p>
+        <div className="space-y-4">
+          <p className="text-sm text-foreground text-center">
+            If an account exists with that email, you'll receive a password reset link shortly.
+          </p>
+          <Button variant="outline" className="w-full" onClick={() => setSent(false)}>
+            Resend email
+          </Button>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
